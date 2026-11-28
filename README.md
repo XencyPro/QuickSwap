@@ -66,7 +66,7 @@ Firefox removes temporary add-ons when it closes. For a permanent Firefox instal
 - Press **Space** to move forward one site. Double-press **Space** within the adjustable response time to open the selected site.
 - Scroll the mouse wheel or touchpad to move one site at a time.
 - Press **Escape** or click outside the wheel to close it.
-- The wheel shows each saved site's favicon and hostname, including subdomains such as `businessmanager.facebook.com`.
+- The wheel shows each saved site's favicon and hostname, including subdomains such as `subdomain.example.com`.
 
 ## Save and manage websites
 
