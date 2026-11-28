@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QuickSwap Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img class="brand-icon" src="logo.png" alt=""><div><h1>QuickSwap</h1><p>Saved websites and wheel preferences stay on this device.</p></div></div>
+      <button id="manageShortcutsTop" class="hotkey" type="button">Keyboard shortcut ↗</button>
+    </header>
+
+    <section class="panel setup-panel">
+      <div class="section-heading"><div><h2>Keyboard shortcut</h2><p>Use a shortcut to open the wheel on the current page.</p></div><span id="shortcutBadge" class="shortcut-badge">Checking…</span></div>
+      <div class="shortcut-row-setup"><div><span id="registeredBrowserLabel" class="muted">Registered in this browser</span><strong id="currentShortcut">Checking…</strong></div><button id="checkShortcut" class="secondary" type="button">Verify shortcut</button><button id="manageShortcuts" class="primary link-button" type="button">Change shortcut settings</button></div>
+      <p id="shortcutBrowserHint" class="shortcut-browser-hint" aria-live="polite"></p>
+      <div id="shortcutFallback" class="shortcut-fallback" hidden><p id="shortcutFallbackText"></p><div id="shortcutAddressRow"><input id="shortcutUrl" type="text" readonly aria-label="Browser shortcut settings address"><button id="copyShortcutUrl" class="secondary" type="button">Copy address</button></div></div>
+      <p id="shortcutStatus" class="setting-note" role="status">Your browser handles shortcut assignment and checks for conflicts. After setting one, return here and verify it.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>Wheel settings</h2><p>Choose how the selector wheel behaves.</p></div></div>
+      <div class="settings-grid">
+        <label>Double-Space response <span class="muted">milliseconds</span><input id="doubleSpaceMs" type="range" min="150" max="1000" step="50"><output id="doubleSpaceValue"></output></label>
+        <label>Sites shown on wheel<select id="wheelSites"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option></select></label>
+        <label>Maximum saved websites<select id="maxSites"><option value="0">No limit</option><option value="25">25 sites</option><option value="50">50 sites</option><option value="100">100 sites</option></select></label>
+        <label>Wheel appearance<select id="theme"><option value="dark">Dark glass</option><option value="light">Light glass</option></select></label>
+        <label>Open selected site<select id="openMode"><option value="new-tab">New active tab</option><option value="current-tab">Current tab</option><option value="background-tab">Background tab</option></select></label>
+        <label>Wheel size <output id="wheelSizeValue"></output><input id="wheelSize" type="range" min="340" max="600" step="20"></label>
+        <label>Glass opacity <output id="glassOpacityValue"></output><input id="glassOpacity" type="range" min="20" max="70" step="5"></label>
+        <label>Background blur <output id="glassBlurValue"></output><input id="glassBlur" type="range" min="4" max="32" step="2"></label>
+        <label>Site icon size <output id="iconSizeValue"></output><input id="iconSize" type="range" min="42" max="72" step="2"></label>
+      </div>
+      <p class="setting-note">Currently saved: <strong id="savedCount">0</strong>. Existing sites are kept if you lower the limit; new saves pause when it is reached.</p>
+      <div class="actions"><button id="saveSettings" class="primary" type="button">Save wheel settings</button><span id="settingsStatus" role="status"></span></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>Backup &amp; restore</h2><p>Save your websites and wheel settings to a JSON backup file.</p></div></div>
+      <div class="backup-actions"><button id="exportBackup" class="secondary" type="button">Download backup</button><button id="chooseBackup" class="secondary" type="button">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+      <p class="setting-note">Restoring replaces the current saved websites and wheel settings. Your backup file is not uploaded anywhere.</p>
+      <p id="backupStatus" class="backup-status" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>Import bookmarks</h2><p>Search your browser bookmarks and choose only the sites you want.</p></div></div>
+      <p id="bookmarkHelp" class="setting-note">QuickSwap reads bookmarks locally and adds only the links you select.</p>
+      <div class="actions"><button id="loadBookmarks" class="secondary" type="button">Load browser bookmarks</button><button id="importBookmarksFile" class="secondary" type="button">Import bookmarks HTML</button><input id="bookmarkHtmlFile" type="file" accept=".html,.htm,text/html" hidden><span id="bookmarkStatus" class="backup-status" role="status"></span></div>
+      <div id="bookmarkPicker" class="bookmark-picker" hidden>
+        <div class="bookmark-tools"><input id="bookmarkSearch" type="search" placeholder="Filter by domain or folder" autocomplete="off"><button id="toggleVisibleBookmarks" class="small" type="button">Select shown</button><span id="bookmarkCount" class="muted"></span></div>
+        <div id="bookmarkList" class="bookmark-list"></div>
+        <div class="actions"><button id="importSelectedBookmarks" class="primary" type="button" disabled>Import selected</button><span id="bookmarkImportStatus" role="status"></span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>Add a website</h2><p>Save a link here or use the QuickSwap popup and right-click menu.</p></div></div>
+      <form id="shortcutForm">
+        <input type="hidden" id="shortcutId">
+        <div class="fields">
+          <label>Website URL<input id="url" type="url" required placeholder="https://businessmanager.facebook.com/"></label>
+          <label>Icon URL <span class="muted">(optional)</span><input id="icon" type="url" placeholder="https://example.com/icon.png"></label>
+        </div>
+        <div class="actions"><button id="save" class="primary">Add website</button><button id="cancel" type="button" class="secondary" hidden>Cancel edit</button><span id="status" role="status"></span></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>Saved websites <span id="count" class="muted"></span></h2><p>Reorder the wheel or edit your saved links.</p></div></div>
+      <div id="shortcuts" class="shortcut-list"></div>
+    </section>
+
+    <footer>Wheel controls: Space cycles · Double-Space opens · Mouse wheel changes selection · Esc closes</footer>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

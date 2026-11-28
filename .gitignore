@@ -1,0 +1,15 @@
+# Generated browser packages and archives
+/dist/
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
