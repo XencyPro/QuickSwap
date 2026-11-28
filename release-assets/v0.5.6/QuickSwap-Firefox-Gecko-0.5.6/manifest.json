@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "QuickSwap",
+  "version": "0.5.6",
+  "description": "A keyboard-first launcher for your saved websites.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus"
+  ],
+  "optional_permissions": [
+    "bookmarks"
+  ],
+  "action": {
+    "default_title": "QuickSwap",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options.html",
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "commands": {
+    "open-launcher-space": {
+      "description": "Open the QuickSwap selector wheel",
+      "suggested_key": {
+        "windows": "Ctrl+Shift+Space",
+        "mac": "Command+Shift+Space",
+        "default": "Ctrl+Shift+Space"
+      }
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quickswap@xencypro.com",
+      "strict_min_version": "128.0"
+    }
+  }
+}

@@ -35,7 +35,7 @@
         <label>Site icon size <output id="iconSizeValue"></output><input id="iconSize" type="range" min="42" max="72" step="2"></label>
       </div>
       <p class="setting-note">Currently saved: <strong id="savedCount">0</strong>. Existing sites are kept if you lower the limit; new saves pause when it is reached.</p>
-      <div class="actions"><button id="saveSettings" class="primary" type="button">Save wheel settings</button><span id="settingsStatus" role="status"></span></div>
+      <div class="actions"><button id="saveSettings" class="primary" type="button">Save wheel settings</button><button id="resetSettings" class="secondary" type="button">Reset settings to default</button><span id="settingsStatus" role="status"></span></div>
     </section>
 
     <section class="panel">
@@ -47,7 +47,7 @@
 
     <section class="panel">
       <div class="section-heading"><div><h2>Import bookmarks</h2><p>Search your browser bookmarks and choose only the sites you want.</p></div></div>
-      <p id="bookmarkHelp" class="setting-note">QuickSwap reads bookmarks locally and adds only the links you select.</p>
+      <p id="bookmarkHelp" class="setting-note">QuickSwap requests bookmark access only when you press the button, then adds only the links you select.</p>
       <div class="actions"><button id="loadBookmarks" class="secondary" type="button">Load browser bookmarks</button><button id="importBookmarksFile" class="secondary" type="button">Import bookmarks HTML</button><input id="bookmarkHtmlFile" type="file" accept=".html,.htm,text/html" hidden><span id="bookmarkStatus" class="backup-status" role="status"></span></div>
       <div id="bookmarkPicker" class="bookmark-picker" hidden>
         <div class="bookmark-tools"><input id="bookmarkSearch" type="search" placeholder="Filter by domain or folder" autocomplete="off"><button id="toggleVisibleBookmarks" class="small" type="button">Select shown</button><span id="bookmarkCount" class="muted"></span></div>
@@ -61,8 +61,8 @@
       <form id="shortcutForm">
         <input type="hidden" id="shortcutId">
         <div class="fields">
-          <label>Website URL<input id="url" type="url" required placeholder="https://businessmanager.facebook.com/"></label>
-          <label>Icon URL <span class="muted">(optional)</span><input id="icon" type="url" placeholder="https://example.com/icon.png"></label>
+          <label><span class="field-label">Website URL</span><input id="url" type="url" required placeholder="https://businessmanager.facebook.com/"></label>
+          <label><span class="field-label">Icon URL <span class="muted">(optional)</span></span><input id="icon" type="url" placeholder="https://example.com/icon.png"></label>
         </div>
         <div class="actions"><button id="save" class="primary">Add website</button><button id="cancel" type="button" class="secondary" hidden>Cancel edit</button><span id="status" role="status"></span></div>
       </form>
@@ -73,7 +73,7 @@
       <div id="shortcuts" class="shortcut-list"></div>
     </section>
 
-    <footer>Wheel controls: Space cycles · Double-Space opens · Mouse wheel changes selection · Esc closes</footer>
+    <footer>Wheel controls: Space cycles · Double-Space opens · Arrow keys move · Home/End jump to first/last · Page Up/Down skips a page · Esc closes</footer>
   </main>
   <script src="options.js"></script>
 </body>

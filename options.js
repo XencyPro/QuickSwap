@@ -45,6 +45,29 @@ function domainName(value) {
   catch { return value || ''; }
 }
 
+function isLocalNetworkHost(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
+  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || /^fe[89ab]/.test(host)) return true;
+  const parts = host.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  return parts[0] === 10 || parts[0] === 127 || parts[0] === 0 ||
+    (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+    (parts[0] === 192 && parts[1] === 168) ||
+    (parts[0] === 169 && parts[1] === 254);
+}
+
+function faviconCandidates(site) {
+  const candidates = [];
+  try { if (isLocalNetworkHost(new URL(site.url).hostname)) return candidates; } catch { return candidates; }
+  if (typeof site.icon === 'string' && /^data:image\//i.test(site.icon)) candidates.push(site.icon);
+  else if (typeof site.icon === 'string' && /^https?:\/\//i.test(site.icon)) {
+    try { if (!isLocalNetworkHost(new URL(site.icon).hostname)) candidates.push(site.icon); } catch { /* Ignore invalid icons. */ }
+  }
+  try { candidates.push(new URL('/favicon.ico', site.url).href); } catch {}
+  return [...new Set(candidates)];
+}
+
 function clamp(value, minimum, maximum, fallback) {
   const number = Number(value);
   return Number.isFinite(number) && number !== 0 ? Math.max(minimum, Math.min(maximum, number)) : fallback;
@@ -83,9 +106,11 @@ async function init() {
     : shortcutTarget.kind === 'firefox'
       ? 'The button opens Firefox’s extension shortcut settings.'
       : `The button shows the ${shortcutTarget.name} shortcut-settings address to copy into the address bar.`;
-  if (!api.bookmarks?.getTree || !api.permissions?.request) {
+  if (!api.permissions?.request) {
     $('#loadBookmarks').disabled = true;
-    $('#bookmarkHelp').textContent = `${shortcutTarget.name} does not provide the browser-bookmarks API to extensions. Export bookmarks as an HTML file, then use “Import bookmarks HTML” to filter and select the sites you want.`;
+    $('#bookmarkHelp').textContent = `${shortcutTarget.name} cannot request bookmark access from this extension. Export bookmarks as an HTML file, then use “Import bookmarks HTML” to choose sites.`;
+  } else if (!api.bookmarks?.getTree) {
+    $('#bookmarkHelp').textContent = 'Click “Load browser bookmarks” to request access. If this browser does not expose its bookmarks API, export bookmarks as HTML and import only the sites you choose.';
   }
   const stored = await api.storage.local.get('xencyData');
   const oldData = stored.xencyData || {};
@@ -123,11 +148,26 @@ function render() {
     order.textContent = String(index + 1).padStart(2, '0');
     const copy = document.createElement('span');
     copy.className = 'copy';
+    const icon = document.createElement('span');
+    icon.className = 'saved-site-icon';
+    const domain = domainName(site.url);
+    icon.textContent = domain.trim().charAt(0).toUpperCase() || '↗';
+    const candidates = faviconCandidates(site);
+    if (candidates.length) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      let candidate = 0;
+      const loadNext = () => { if (candidate < candidates.length) img.src = candidates[candidate++]; else img.remove(); };
+      img.onload = () => icon.replaceChildren(img);
+      img.onerror = loadNext;
+      loadNext();
+    }
     const strong = document.createElement('strong');
-    strong.textContent = domainName(site.url);
+    strong.textContent = domain;
     copy.append(strong);
-    const up = button('↑', 'Move up', () => reorder(site.id, -1), index === 0);
-    const down = button('↓', 'Move down', () => reorder(site.id, 1), index === ordered.length - 1);
+    const up = iconButton('up', 'Move up', () => reorder(site.id, -1), index === 0);
+    const down = iconButton('down', 'Move down', () => reorder(site.id, 1), index === ordered.length - 1);
     const refresh = button('Refresh icon', 'Try the website’s current /favicon.ico', () => refreshFavicon(site));
     const edit = button('Edit', 'Edit website', () => editSite(site));
     const remove = button('Delete', 'Delete website', () => deleteSite(site));
@@ -135,7 +175,7 @@ function render() {
     const actions = document.createElement('span');
     actions.className = 'row-actions';
     actions.append(up, down, refresh, edit, remove);
-    row.append(order, copy, actions);
+    row.append(order, icon, copy, actions);
     list.append(row);
   });
 }
@@ -156,6 +196,25 @@ function button(text, title, action, disabled = false) {
   element.title = title;
   element.disabled = disabled;
   element.onclick = action;
+  return element;
+}
+
+function iconButton(direction, title, action, disabled = false) {
+  const element = button('', title, action, disabled);
+  element.classList.add('icon-button');
+  element.setAttribute('aria-label', title);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', direction === 'up' ? 'M12 19V5m-6 6 6-6 6 6' : 'M12 5v14m6-6-6 6-6-6');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '2');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  svg.append(path);
+  element.append(svg);
   return element;
 }
 
@@ -241,6 +300,15 @@ $('#saveSettings').addEventListener('click', async () => {
   render();
   $('#settingsStatus').textContent = 'Settings saved.';
   setTimeout(() => { $('#settingsStatus').textContent = ''; }, 2200);
+});
+
+$('#resetSettings').addEventListener('click', async () => {
+  if (!confirm('Reset wheel settings to their defaults? Your saved websites will stay.')) return;
+  data.preferences = { ...DEFAULT_PREFERENCES };
+  await save();
+  render();
+  $('#settingsStatus').textContent = 'Settings reset to default. Saved websites kept.';
+  setTimeout(() => { $('#settingsStatus').textContent = ''; }, 2600);
 });
 
 $('#exportBackup').addEventListener('click', () => {
@@ -356,6 +424,7 @@ $('#loadBookmarks').addEventListener('click', async () => {
       $('#bookmarkStatus').textContent = 'Bookmark access was not granted. Nothing was imported.';
       return;
     }
+    if (!api.bookmarks?.getTree) throw new Error('This browser did not expose its bookmarks API after permission was granted.');
     const tree = await api.bookmarks.getTree();
     bookmarkItems = flattenBookmarks(tree);
     selectedBookmarkIds.clear();
@@ -363,8 +432,8 @@ $('#loadBookmarks').addEventListener('click', async () => {
     $('#bookmarkSearch').value = '';
     renderBookmarks();
     $('#bookmarkStatus').textContent = `Loaded ${bookmarkItems.length} web bookmark(s). Select only what you want to import.`;
-  } catch {
-    $('#bookmarkStatus').textContent = 'Could not read browser bookmarks. Use “Import bookmarks HTML” as a fallback.';
+  } catch (error) {
+    $('#bookmarkStatus').textContent = `${error?.message || 'Could not read browser bookmarks.'} Use “Import bookmarks HTML” as a fallback.`;
   }
 });
 

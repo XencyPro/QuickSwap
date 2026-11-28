@@ -18,7 +18,7 @@
       .site{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:var(--icon-size,58px);height:var(--icon-size,58px);border-radius:50%;padding:0;display:grid;place-items:center;border:2px solid transparent;background:rgba(255,255,255,.13);cursor:pointer;pointer-events:auto;transition:transform .12s,border-color .12s,box-shadow .12s,background .12s;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.12)}
       .site:hover{transform:translate(-50%,-50%) scale(1.08)}.site.selected{border-color:#c4ff44;background:rgba(196,255,68,.16);box-shadow:0 0 0 5px rgba(196,255,68,.13),0 0 26px rgba(196,255,68,.28);transform:translate(-50%,-50%) scale(1.12)}
       .wheel[data-theme="light"] .site{background:rgba(235,244,246,.34);box-shadow:0 5px 18px rgba(55,75,78,.17),inset 0 1px 0 rgba(255,255,255,.72)}.wheel[data-theme="light"] .site.selected{border-color:#79a92d;background:rgba(255,255,255,.46);box-shadow:0 0 0 5px rgba(121,169,45,.13),0 0 24px rgba(64,100,40,.25)}
-      .favicon{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;overflow:hidden;color:#26353a;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,239,241,.9));border:1px solid rgba(37,57,63,.17);box-shadow:inset 0 1px 2px rgba(255,255,255,.9);font:700 21px/1 ui-sans-serif,system-ui,sans-serif}.favicon img{width:100%;height:100%;padding:8px;object-fit:contain;border-radius:50%}.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(210px,48%);text-align:center;pointer-events:none}.name{display:block;color:var(--wheel-text);font:500 clamp(18px,4vw,25px)/1.2 ui-sans-serif,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.16)}.wheel[data-theme="light"] .name{text-shadow:0 1px 8px rgba(255,255,255,.35)}.name[hidden]{display:none}
+      .favicon{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;overflow:hidden;color:#26353a;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,239,241,.9));border:1px solid rgba(37,57,63,.17);box-shadow:inset 0 1px 2px rgba(255,255,255,.9);font:700 21px/1 ui-sans-serif,system-ui,sans-serif}.favicon img{width:100%;height:100%;padding:8px;object-fit:contain;border-radius:50%}.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,72%);text-align:center;pointer-events:none}.name{display:inline-block;max-width:100%;padding:.36em .72em;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(9,15,17,.88);color:#fff;font:600 clamp(16px,3.8vw,24px)/1.2 ui-sans-serif,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:none;box-shadow:0 5px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.wheel[data-theme="light"] .name{border-color:rgba(255,255,255,.8);background:rgba(250,253,254,.92);color:#1d2a2d;box-shadow:0 5px 20px rgba(26,48,54,.16),inset 0 1px 0 #fff}.name[hidden]{display:none}
       @keyframes appear{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@media(prefers-reduced-motion:reduce){.wheel,.site{animation:none;transition:none}}
     </style>
     <section class="wheel" role="dialog" aria-modal="false" aria-label="Saved website wheel"><div class="ring" role="listbox" aria-label="Saved websites"></div><div class="center"><span class="name" hidden></span></div></section>`;
@@ -51,9 +51,25 @@
     try { return new URL(value).hostname.replace(/^www\./i, ''); }
     catch { return value || ''; }
   }
+  function isLocalNetworkHost(hostname) {
+    const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
+    if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || /^fe[89ab]/.test(host)) return true;
+    const parts = host.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+    return parts[0] === 10 || parts[0] === 127 || parts[0] === 0 ||
+      (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+      (parts[0] === 192 && parts[1] === 168) ||
+      (parts[0] === 169 && parts[1] === 254);
+  }
+  function isLocalNetworkUrl(value) {
+    try { return isLocalNetworkHost(new URL(value).hostname); } catch { return false; }
+  }
   function faviconCandidates(item) {
     const candidates = [];
-    if (typeof item.icon === 'string' && (/^https?:\/\//i.test(item.icon) || /^data:image\//i.test(item.icon))) candidates.push(item.icon);
+    if (isLocalNetworkUrl(item.url)) return candidates;
+    if (typeof item.icon === 'string' && /^data:image\//i.test(item.icon)) candidates.push(item.icon);
+    else if (typeof item.icon === 'string' && /^https?:\/\//i.test(item.icon) && !isLocalNetworkUrl(item.icon)) candidates.push(item.icon);
     try { candidates.push(new URL('/favicon.ico', item.url).href); } catch {}
     return [...new Set(candidates)];
   }
@@ -149,8 +165,22 @@
   function onKeyDown(event) {
     if (!document.getElementById(HOST_ID)) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cleanup(); return; }
-    if (event.code !== 'Space' && handleTypeAhead(event)) return;
-    if (event.code !== 'Space' || event.repeat) return;
+    if (event.code !== 'Space') {
+      if (handleTypeAhead(event)) return;
+      const pageSize = Math.max(4, Math.min(16, Number(preferences.wheelSites) || 10));
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') cycle(1);
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') cycle(-1);
+      else if (event.key === 'Home') { selected = 0; render(); }
+      else if (event.key === 'End') { selected = Math.max(0, sites.length - 1); render(); }
+      else if (event.key === 'PageDown') { selected = Math.min(Math.max(0, sites.length - 1), selected + pageSize); render(); }
+      else if (event.key === 'PageUp') { selected = Math.max(0, selected - pageSize); render(); }
+      else return;
+      event.preventDefault(); event.stopPropagation();
+      cancelPendingSpace();
+      clearTypeAhead();
+      return;
+    }
+    if (event.repeat) return;
     event.preventDefault(); event.stopPropagation();
     clearTypeAhead();
     const now=performance.now();

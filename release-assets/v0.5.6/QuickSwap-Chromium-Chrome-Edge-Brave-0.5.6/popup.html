@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QuickSwap</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="topbar">
+      <div class="brand"><img class="brand-icon" src="logo.png" alt=""><div><strong>QuickSwap</strong><small>Saved websites</small></div></div>
+      <button id="settings" class="icon-button" type="button" aria-label="Open settings" title="Settings">⚙</button>
+    </header>
+    <button id="saveCurrent" class="save-current" type="button"><span aria-hidden="true">＋</span> Save current page</button>
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a saved site" autocomplete="off"></div>
+    <div class="list-heading"><strong>YOUR SITES</strong><span id="count">0</span></div>
+    <section id="siteList" class="site-list" aria-live="polite"></section>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

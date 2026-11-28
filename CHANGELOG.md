@@ -2,6 +2,15 @@
 
 Notable changes to QuickSwap are recorded here.
 
+## 0.5.6 — 2026-11-29
+
+- Keep the selected site label readable at minimum glass opacity on both dark and light pages.
+- Avoid automatic favicon requests to localhost and private-network sites, which could trigger browser local-network permission prompts.
+- Keep browser bookmark import available until the user grants its optional permission.
+- Align the website and optional icon fields, show site favicons in Settings, and replace text arrows with accessible SVG controls.
+- Add a settings-only reset action and Home/End/Page Up/Page Down wheel navigation for large saved-site lists.
+- Preserve the delayed double-Space selection behavior so a double tap opens the currently highlighted site.
+
 ## 0.5.5 — 2026-11-28
 
 - Refreshed the extension popup and Settings page with the wheel's glass surfaces, dark palette, and lime accent.

@@ -1,0 +1,2 @@
+f0840d48909be64c97c3e037e6d754c5669da9c70970b742c5fed0ecba769efb  QuickSwap-Chromium-Chrome-Edge-Brave-0.5.6.zip
+0b257a460d645a4d4adb8b8be926ba8820818375b58a83e8a01ea849b49475ab  QuickSwap-Firefox-Gecko-0.5.6.zip
