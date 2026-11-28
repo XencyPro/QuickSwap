@@ -18,19 +18,19 @@ QuickSwap has two browser-engine builds in this release. Chromium browsers share
 
 | Release ZIP | Engine | Browser |
 |---|---|---|
-| `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.6.zip` | Blink / Chromium | Google Chrome, Microsoft Edge, Brave |
-| `QuickSwap-Firefox-Gecko-0.5.6.zip` | Gecko | Firefox desktop |
+| `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.7.zip` | Blink / Chromium | Google Chrome, Microsoft Edge, Brave |
+| `QuickSwap-Firefox-Gecko-0.5.7.zip` | Gecko | Firefox desktop |
 
 Opera, Vivaldi, and other Chromium browsers may accept the Chromium ZIP, but they have not been individually runtime-tested. Safari/WebKit is intentionally not included.
 
-## Download v0.5.6
+## Download v0.5.7
 
-- [Chromium package — Chrome, Edge, Brave](release-assets/v0.5.6/QuickSwap-Chromium-Chrome-Edge-Brave-0.5.6.zip)
-- [Firefox package](release-assets/v0.5.6/QuickSwap-Firefox-Gecko-0.5.6.zip)
-- [Cross-browser setup guide](release-assets/v0.5.6/README-Cross-Browser-Setup.md)
-- [SHA-256 checksums](release-assets/v0.5.6/SHA256SUMS.txt)
+- [Chromium package — Chrome, Edge, Brave](release-assets/v0.5.7/QuickSwap-Chromium-Chrome-Edge-Brave-0.5.7.zip)
+- [Firefox package](release-assets/v0.5.7/QuickSwap-Firefox-Gecko-0.5.7.zip)
+- [Cross-browser setup guide](release-assets/v0.5.7/README-Cross-Browser-Setup.md)
+- [SHA-256 checksums](release-assets/v0.5.7/SHA256SUMS.txt)
 
-The project owner reports that the target browsers have been tested. Package generation also checks manifests, JavaScript syntax, ZIP contents, and archive checksums. See the [validation notes](release-assets/v0.5.6/VALIDATION.md) and [manual checklist](release-assets/v0.5.6/TEST-CHECKLIST.md).
+The project owner reported testing the v0.5.6 target browsers. The v0.5.7 local-hostname filtering change has passed static package checks; run the focused manual check in the included checklist before treating this patch as runtime-verified.
 
 ## Install
 
@@ -38,20 +38,20 @@ Download the matching ZIP linked above and extract it first. The ZIP itself is n
 
 ### Chrome, Edge, and Brave
 
-1. Extract `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.6.zip`.
+1. Extract `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.7.zip`.
 2. Open the browser's extensions page:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
    - Brave: `brave://extensions`
 3. Turn on **Developer mode**.
-4. Select **Load unpacked** and choose the extracted `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.6` folder.
+4. Select **Load unpacked** and choose the extracted `QuickSwap-Chromium-Chrome-Edge-Brave-0.5.7` folder.
 5. Open QuickSwap Settings once, check the shortcut, then import a backup if you have one.
 
 The same ZIP is used for all three browsers. Their extension shortcut pages are browser-specific.
 
 ### Firefox
 
-1. Extract `QuickSwap-Firefox-Gecko-0.5.6.zip`.
+1. Extract `QuickSwap-Firefox-Gecko-0.5.7.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Select **Load Temporary Add-on** and choose the extracted folder's `manifest.json`.
 4. Open QuickSwap Settings once, check the shortcut, then import a backup if you have one.
@@ -104,11 +104,11 @@ From a PowerShell prompt in this folder, run:
 .\build-engine-zips.ps1
 ```
 
-The script creates extracted package folders and the two named ZIPs under `dist/QuickSwap-v0.5.6/`, plus a setup guide, browser test checklist, validation notes, and SHA-256 checksums. To deliberately rebuild the generated release folder, add `-ReplaceExisting`. Users do not need to validate checksums to install the ZIP; the checksum file is an optional integrity check for release maintainers.
+The script creates extracted package folders and the two named ZIPs under `dist/QuickSwap-v0.5.7/`, plus a setup guide, browser test checklist, validation notes, and SHA-256 checksums. To deliberately rebuild the generated release folder, add `-ReplaceExisting`. Users do not need to validate checksums to install the ZIP; the checksum file is an optional integrity check for release maintainers.
 
 ## Release status
 
-Version 0.5.6 contains the wheel readability, bookmark import, favicon, settings reset, and navigation fixes. The project owner reports completing runtime testing across the target engines; the build process independently checks package structure, manifests, JavaScript syntax, and ZIP checksums.
+Version 0.5.7 includes broader filtering for local-network favicon requests. The project owner reported runtime testing of the v0.5.6 target engines; this new hostname-filter change still needs a focused manual browser check. The build process checks package structure, manifests, JavaScript syntax, and ZIP checksums.
 
 See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [LICENSE](LICENSE).
 Use [TEST-CHECKLIST.md](TEST-CHECKLIST.md) to record the final manual pass for each browser before publishing a release.

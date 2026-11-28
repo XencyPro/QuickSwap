@@ -2,6 +2,11 @@
 
 Notable changes to QuickSwap are recorded here.
 
+## 0.5.7 — 2026-11-29
+
+- Skip favicon requests for common local hostnames such as `.lan`, `.home`, `.internal`, and single-label router names, as well as private, carrier-grade NAT, and benchmarking IP ranges.
+- Apply the same local-host filtering in the wheel, popup, and Settings site list.
+
 ## 0.5.6 — 2026-11-29
 
 - Keep the selected site label readable at minimum glass opacity on both dark and light pages.

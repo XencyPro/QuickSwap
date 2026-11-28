@@ -1,6 +1,6 @@
-# QuickSwap v0.5.6 manual release checklist
+# QuickSwap v0.5.7 manual release checklist
 
-The project owner reports that all target engines have been tested. Record browser versions and any v0.5.6-specific retest results below when available.
+The project owner reported testing the v0.5.6 target engines. For v0.5.7, specifically verify that opening the wheel with saved local addresses never triggers a local-network permission prompt.
 
 ## Chrome
 

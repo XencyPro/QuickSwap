@@ -16,14 +16,18 @@ function domainName(value) {
 
 function isLocalNetworkHost(hostname) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
+  const localSuffixes = ['.localhost', '.local', '.localdomain', '.lan', '.home', '.home.arpa', '.internal', '.intranet', '.test'];
+  if (host === 'localhost' || localSuffixes.some((suffix) => host.endsWith(suffix))) return true;
   if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || /^fe[89ab]/.test(host)) return true;
+  if (!host.includes('.') && !host.includes(':')) return true;
   const parts = host.split('.').map(Number);
   if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
   return parts[0] === 10 || parts[0] === 127 || parts[0] === 0 ||
     (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
     (parts[0] === 192 && parts[1] === 168) ||
-    (parts[0] === 169 && parts[1] === 254);
+    (parts[0] === 169 && parts[1] === 254) ||
+    (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) ||
+    (parts[0] === 198 && (parts[1] === 18 || parts[1] === 19));
 }
 
 function faviconCandidates(site) {

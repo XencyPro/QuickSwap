@@ -180,7 +180,7 @@ $validation = @"
 - No Safari/WebKit package is produced.
 - JavaScript syntax is checked by the release build process when Node.js is available.
 - ZIP SHA-256 checksums are generated and verified.
-- A per-browser manual checklist is included. The project owner reports that target browsers were tested before this stable push; this build process does not repeat interactive browser tests.
+- A per-browser manual checklist is included. The project owner reported testing the previous v0.5.6 targets; the v0.5.7 local-hostname filter still needs a focused manual runtime check.
 
 ## Limits
 
