@@ -10,7 +10,7 @@
   Save useful sites, open the circular glass wheel over your current page, and choose a destination with the keyboard or scroll wheel.
 </p>
 
-![QuickSwap wheel preview and controls](docs/images/quickswap-wheel-usage.svg)
+![QuickSwap wheel with the browser background blurred](docs/images/quickswap-wheel-github.png)
 
 ## Browser packages
 
