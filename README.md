@@ -23,6 +23,15 @@ QuickSwap has two browser-specific builds in this release. Chromium browsers sha
 
 Opera, Vivaldi, and other Chromium browsers may accept the Chromium ZIP, but they have not been individually runtime-tested. Safari/WebKit is intentionally not included.
 
+## Download v0.5.5 prerelease
+
+- [Chromium package — Chrome, Edge, Brave](release-assets/v0.5.5/QuickSwap-Chromium-Chrome-Edge-Brave-0.5.5.zip)
+- [Firefox package](release-assets/v0.5.5/QuickSwap-Firefox-Gecko-0.5.5.zip)
+- [Cross-browser setup guide](release-assets/v0.5.5/README-Cross-Browser-Setup.md)
+- [SHA-256 checksums](release-assets/v0.5.5/SHA256SUMS.txt)
+
+These are prerelease packages. Static checks passed; complete the browser checklist before treating v0.5.5 as fully runtime-tested.
+
 ## Install
 
 Download the matching ZIP from the GitHub **Releases** page and extract it first. The ZIP itself is not loaded directly in Chrome, Edge, Brave, or Firefox.
